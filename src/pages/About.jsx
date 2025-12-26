@@ -1,406 +1,266 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
+import { Utensils, Award, Users, Heart, Sparkles, ChefHat, Globe, Clock, Quote, Crown, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { 
-  ChefHat, 
-  Clock, 
-  MapPin, 
-  Award, 
-  Heart, 
-  Users, 
-  Star,
-  Sparkles,
-  Utensils,
-  Coffee,
-  Cake,
-  TrendingUp,
-  Shield,
-  Globe,
-  Zap,
-  Target,
-  Rocket,
-  Crown,
-  Diamond,
-  Flame,
-  Lightbulb,
-  Trophy,
-  Medal,
-  Gem
-} from 'lucide-react'
-import '../styles/animations.css'
+import SEOHead from '../components/SEOHead'
 
 export default function About() {
-  const [mounted, setMounted] = useState(false)
-  const [activeTab, setActiveTab] = useState('mission')
-  const [counters, setCounters] = useState({
-    clients: 0,
-    experience: 0,
-    rating: 0,
-    awards: 0
-  })
+    const [mounted, setMounted] = useState(false)
 
-  useEffect(() => {
-    setMounted(true)
-    
-    // Animation des compteurs
-    const timer = setTimeout(() => {
-      const interval = setInterval(() => {
-        setCounters(prev => ({
-          clients: Math.min(prev.clients + 150, 10000),
-          experience: Math.min(prev.experience + 1, 15),
-          rating: Math.min(prev.rating + 0.1, 4.9),
-          awards: Math.min(prev.awards + 1, 25)
-        }))
-      }, 50)
-      
-      return () => clearInterval(interval)
-    }, 500)
-    
-    return () => clearTimeout(timer)
-  }, [])
+    useEffect(() => {
+        setMounted(true)
+        window.scrollTo(0, 0)
+    }, [])
 
-  const stats = [
-    { 
-      icon: <Users size={32} className="premium-rotate" />, 
-      value: counters.clients.toLocaleString() + '+', 
-      label: 'Clients Satisfaits',
-      color: 'from-blue-500 to-purple-600'
-    },
-    { 
-      icon: <ChefHat size={32} className="premium-bounce" />, 
-      value: counters.experience + '+', 
-      label: 'Ans d\'Expérience',
-      color: 'from-orange-500 to-red-600'
-    },
-    { 
-      icon: <Star size={32} className="premium-pulse" />, 
-      value: counters.rating.toFixed(1), 
-      label: 'Note Moyenne',
-      color: 'from-yellow-500 to-orange-600'
-    },
-    { 
-      icon: <Trophy size={32} className="premium-float" />, 
-      value: counters.awards + '+', 
-      label: 'Prix Gagnés',
-      color: 'from-green-500 to-teal-600'
-    }
-  ]
+    const stats = [
+        { label: 'Ans d\'Excellence', value: '12', icon: <Award className="text-primary" size={24} /> },
+        { label: 'Chefs Passionnés', value: '8', icon: <ChefHat className="text-secondary" size={24} /> },
+        { label: 'Clients Heureux', value: '50k+', icon: <Users className="text-accent" size={24} /> },
+        { label: 'Plats Uniques', value: '120+', icon: <Utensils className="text-primary" size={24} /> },
+    ]
 
-  const values = [
-    {
-      icon: <Heart size={28} className="premium-glow" />,
-      title: 'Passion',
-      description: 'Nous mettons notre cœur dans chaque plat que nous préparons',
-      gradient: 'from-pink-500 to-red-600'
-    },
-    {
-      icon: <Shield size={28} className="premium-glow" />,
-      title: 'Qualité',
-      description: 'Des ingrédients frais et locaux pour des saveurs authentiques',
-      gradient: 'from-blue-500 to-indigo-600'
-    },
-    {
-      icon: <Users size={28} className="premium-glow" />,
-      title: 'Service',
-      description: 'Une expérience client exceptionnelle du début à la fin',
-      gradient: 'from-purple-500 to-pink-600'
-    },
-    {
-      icon: <Lightbulb size={28} className="premium-glow" />,
-      title: 'Innovation',
-      description: 'Créativité culinaire qui repousse les limites traditionnelles',
-      gradient: 'from-yellow-500 to-orange-600'
-    }
-  ]
+    const values = [
+        {
+            title: 'Qualité Sans Compromis',
+            description: 'Nous sélectionnons rigoureusement chaque ingrédient auprès des meilleurs producteurs locaux de Guinée.',
+            icon: <Heart className="text-red-500" />
+        },
+        {
+            title: 'Innovation Culinaire',
+            description: 'Nos chefs réinventent les classiques africains avec des techniques modernes et une présentation artistique.',
+            icon: <Sparkles className="text-yellow-500" />
+        },
+        {
+            title: 'Esprit de Communauté',
+            description: 'CuniResto est plus qu\'un restaurant; c\'est un lieu de rencontre où la culture et la gastronomie se rejoignent.',
+            icon: <Globe className="text-blue-500" />
+        }
+    ]
 
-  const timeline = [
-    {
-      year: '2009',
-      title: 'Naissance de CuniResto',
-      description: 'Ouverture de notre premier restaurant avec une vision unique',
-      icon: <Rocket size={24} />
-    },
-    {
-      year: '2015',
-      title: 'Première Reconnaissance',
-      description: 'Récompense du meilleur restaurant traditionnel',
-      icon: <Trophy size={24} />
-    },
-    {
-      year: '2020',
-      title: 'Expansion Digitale',
-      description: 'Lancement de notre plateforme en ligne',
-      icon: <Zap size={24} />
-    },
-    {
-      year: '2024',
-      title: 'Excellence Culinaire',
-      description: '15 ans d\'innovation et de passion',
-      icon: <Crown size={24} />
-    },
-    {
-      year: '2025',
-      title: 'Futur Brillant',
-      description: 'Nouveaux défis et ambitions pour l\'avenir',
-      icon: <Gem size={24} />
-    }
-  ]
+    return (
+        <div className="min-h-screen bg-white dark:bg-gray-950 transition-colors duration-500">
+            <SEOHead
+                title="À Propos de CuniResto - Excellence Culinaire Africaine"
+                description="Découvrez l'histoire de CuniResto, notre passion pour la gastronomie africaine et notre engagement envers l'excellence."
+            />
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white overflow-hidden">
-      {/* Background animé */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-full blur-3xl premium-float"></div>
-        <div className="absolute top-1/2 right-0 w-96 h-96 bg-gradient-to-r from-accent/20 to-primary/20 rounded-full blur-3xl premium-float delay-1000"></div>
-        <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-gradient-to-r from-secondary/20 to-accent/20 rounded-full blur-3xl premium-float delay-2000"></div>
-        
-        {/* Particules flottantes */}
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-primary/50 rounded-full premium-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 4}s`
-            }}
-          />
-        ))}
-      </div>
+            {/* Hero Section - Redesigned to match Menu page style */}
+            <div className="relative text-white py-12 md:py-16 overflow-hidden">
+                {/* Background Image with Blur */}
+                <div
+                    className="absolute inset-0 z-0"
+                    style={{
+                        backgroundImage: "url('/images/about/exterior.png')",
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        filter: 'blur(2px)'
+                    }}
+                ></div>
 
-      {/* Hero Section Premium */}
-      <div className="relative min-h-[40vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920&h=1080&fit=crop"
-            alt="CuniResto Background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/90"></div>
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 bg-black/40 z-0"></div>
+
+                {/* Background Pattern */}
+                <div className="absolute inset-0 opacity-10 z-0">
+                    <div className="absolute inset-0" style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+                    }}></div>
+                </div>
+
+                {/* Content */}
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center">
+                        <div className={`inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl mb-4 transform transition-all duration-1000 ease-out ${mounted ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-4'}`}>
+                            <Users size={28} className="text-white" />
+                        </div>
+                        <h1 className={`text-3xl md:text-4xl font-bold mb-4 transform transition-all duration-1000 ease-out ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+                            À Propos de Nous
+                        </h1>
+                        <p className={`text-base md:text-lg text-white/90 max-w-2xl mx-auto leading-relaxed transform transition-all duration-1000 ease-out ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`} style={{ transitionDelay: '200ms' }}>
+                            Découvrez l'histoire de CuniResto, notre passion pour la gastronomie africaine et notre engagement envers l'excellence.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Our Story */}
+            <section className="py-24 px-4 max-w-7xl mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div className={`space-y-6 transition-all duration-1000 ${mounted ? 'translate-x-0 opacity-100' : '-translate-x-20 opacity-0'}`}>
+                        <span className="text-primary font-bold tracking-widest uppercase text-sm">Notre Histoire</span>
+                        <h2 className="text-4xl font-bold text-gray-900 dark:text-white leading-tight">
+                            Une Passion Née du Terroir Guinéen
+                        </h2>
+                        <p className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">
+                            Fondé avec la vision de placer la cuisine africaine sur la carte mondiale de la haute gastronomie, CuniResto célèbre l'héritage riche et diversifié du continent.
+                            Chaque plat que nous servons raconte une histoire — celle des mains qui cultivent la terre, des épices qui voyagent à travers les âges et de l'innovation qui nous pousse vers l'avenir.
+                        </p>
+                        <div className="bg-primary/5 border-l-4 border-primary p-6 italic text-gray-700 dark:text-gray-300 rounded-r-xl">
+                            <Quote className="text-primary/20 mb-2" size={32} />
+                            "Nous ne servons pas seulement de la nourriture, nous partageons une part de notre âme et de notre culture avec chaque client."
+                            <p className="mt-2 font-bold not-italic">— Fondateur de CuniResto</p>
+                        </div>
+                    </div>
+                    <div className={`relative transition-all duration-1000 delay-300 ${mounted ? 'translate-x-0 opacity-100' : 'translate-x-20 opacity-0'}`}>
+                        <div className="aspect-square rounded-3xl overflow-hidden shadow-2xl">
+                            <img
+                                src="/images/about/braised_rabbit.png"
+                                alt="Lapin Braisé - Signiature Dish"
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                        <div className="absolute -bottom-8 -left-8 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl max-w-xs border border-gray-100 dark:border-gray-700">
+                            <div className="flex items-center gap-4 mb-2">
+                                <Clock className="text-primary" />
+                                <span className="font-bold dark:text-white">Service d'Excellence</span>
+                            </div>
+                            <p className="text-sm text-gray-500">Ouvert 7j/7 pour vous offrir le meilleur de la Guinée.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Stats Section */}
+            <section className="bg-gray-50 dark:bg-gray-900 py-16">
+                <div className="max-w-7xl mx-auto px-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                        {stats.map((stat, idx) => (
+                            <div key={idx} className="text-center p-6 rounded-2xl bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 transform hover:-translate-y-2 transition-transform duration-300">
+                                <div className="w-12 h-12 bg-gray-50 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    {stat.icon}
+                                </div>
+                                <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{stat.value}</div>
+                                <div className="text-sm text-gray-500 uppercase tracking-wider">{stat.label}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* The Chef Section */}
+            <section className="py-24 px-4 bg-white dark:bg-gray-950 overflow-hidden">
+                <div className="max-w-7xl mx-auto">
+                    <div className="flex flex-col lg:flex-row items-center gap-16">
+                        <div className="lg:w-1/2 relative">
+                            <div className="relative z-10 rounded-[2rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.2)]">
+                                <img
+                                    src="/images/about/chef.png"
+                                    alt="Our Executive Chef"
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                            <div className="absolute -top-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl"></div>
+                            <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-accent/10 rounded-full blur-3xl"></div>
+                        </div>
+                        <div className="lg:w-1/2 space-y-8">
+                            <div className="space-y-4">
+                                <span className="text-accent font-bold tracking-widest uppercase text-sm italic">Maîtrise Culinaire</span>
+                                <h2 className="text-4xl font-bold text-gray-900 dark:text-white">Le Chef de l'Excellence</h2>
+                                <p className="text-gray-600 dark:text-gray-400 text-lg">
+                                    Notre chef exécutif fusionne l'authenticité des recettes transmises de génération en génération avec une rigueur technique digne des plus grandes tables étoilées.
+                                    Pour lui, cuisiner est un acte d'amour et de précision, où chaque détail compte pour sublimer les saveurs de notre continent.
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div className="flex gap-4">
+                                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                                        <Award className="text-primary" size={20} />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold dark:text-white">Récompensé</h4>
+                                        <p className="text-sm text-gray-500">Meilleure innovation gastronomique 2024.</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-4">
+                                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
+                                        <Sparkles className="text-accent" size={20} />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold dark:text-white">Créatif</h4>
+                                        <p className="text-sm text-gray-500">Un menu qui évolue au fil des saisons.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Team Section */}
+            <section className="py-24 px-4 bg-gray-900 relative overflow-hidden">
+                <div className="absolute inset-0 opacity-20 pointer-events-none">
+                    <img
+                        src="/images/about/team.png"
+                        alt="Kitchen Background"
+                        className="w-full h-full object-cover filter blur-sm"
+                    />
+                </div>
+                <div className="max-w-7xl mx-auto relative z-10">
+                    <div className="text-center max-w-3xl mx-auto mb-16">
+                        <h2 className="text-4xl font-bold text-white mb-6">Une Équipe, Une Vision</h2>
+                        <p className="text-gray-400 text-lg">
+                            Derrière chaque plat se cache une équipe dévouée d'artisans culinaires qui travaillent en harmonie pour transformer des ingrédients bruts en chefs-d'œuvre gastronomiques.
+                        </p>
+                    </div>
+                    <div className="rounded-3xl overflow-hidden shadow-2xl border border-white/10">
+                        <img
+                            src="/images/about/team.png"
+                            alt="Our Kitchen Team"
+                            className="w-full h-auto"
+                        />
+                    </div>
+                </div>
+            </section>
+
+            {/* Values */}
+            <section className="py-24 px-4 max-w-7xl mx-auto">
+                <div className="text-center mb-16">
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">Nos Valeurs Fondamentales</h2>
+                    <div className="w-20 h-1.5 bg-primary mx-auto rounded-full"></div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    {values.map((val, idx) => (
+                        <div key={idx} className="group p-10 rounded-[2rem] bg-white dark:bg-gray-800 shadow-xl hover:shadow-2xl transition-all duration-500 border border-gray-100 dark:border-gray-700 text-center">
+                            <div className="w-20 h-20 bg-gray-50 dark:bg-gray-700 rounded-2xl flex items-center justify-center mx-auto mb-8 transform group-hover:rotate-12 transition-transform duration-500">
+                                <div className="scale-150">{val.icon}</div>
+                            </div>
+                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{val.title}</h3>
+                            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{val.description}</p>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* CTA Section */}
+            <section className="py-20 px-4 bg-gray-50 dark:bg-gray-900/50">
+                <div className="max-w-5xl mx-auto bg-white dark:bg-gray-800 rounded-[2rem] p-12 text-center shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 dark:border-gray-700 relative overflow-hidden">
+                    <div className="flex justify-center mb-6">
+                        <div className="w-16 h-16 bg-orange-50 dark:bg-orange-900/20 rounded-2xl flex items-center justify-center">
+                            <Crown className="text-primary w-8 h-8" />
+                        </div>
+                    </div>
+
+                    <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        Rejoignez Notre Aventure Culinaire
+                    </h2>
+                    <p className="text-gray-600 dark:text-gray-400 text-lg mb-10 max-w-2xl mx-auto leading-relaxed">
+                        Découvrez pourquoi des milliers de clients nous font confiance chaque jour pour une expérience gastronomique inoubliable.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <Link to="/menu" className="bg-primary text-white px-8 py-4 rounded-xl font-bold hover:bg-orange-600 transition shadow-lg shadow-orange-500/20 flex items-center gap-2 group">
+                            <Utensils size={20} />
+                            <span>Explorer Notre Menu</span>
+                            <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                        </Link>
+                        <Link to="/reservation" className="bg-white dark:bg-transparent border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 px-8 py-4 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700/50 transition flex items-center gap-2">
+                            <Clock size={20} />
+                            <span>Réserver une Table</span>
+                            <ArrowRight size={18} className="opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+                        </Link>
+                    </div>
+                </div>
+            </section>
         </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <div className={`transform transition-all duration-2000 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'}`}>
-            {/* Badge premium */}
-            <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-primary to-accent px-6 py-3 rounded-full mb-8 premium-shimmer">
-              <Crown size={20} />
-              <span className="font-semibold">Excellence Culinaire Depuis 2009</span>
-            </div>
-            
-            {/* Titre premium avec effet */}
-            <h1 className="text-3xl md:text-5xl font-bold mb-6">
-              <span className="premium-text-gradient">CuniResto</span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-white/90 mb-12 max-w-4xl mx-auto leading-relaxed premium-slide">
-              Plus qu'un restaurant, une <span className="text-primary font-bold">expérience culinaire</span> qui raconte une histoire 
-              de <span className="text-accent font-bold">passion</span>, d'<span className="text-primary font-bold">innovation</span> et d'<span className="text-accent font-bold">excellence</span>
-            </p>
-
-            {/* Stats animées */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
-              {stats.map((stat, index) => (
-                <div 
-                  key={index} 
-                  className={`premium-glass rounded-xl p-4 transform transition-all duration-1000 hover:scale-105 ${
-                    mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
-                  }`}
-                  style={{ transitionDelay: `${index * 200}ms` }}
-                >
-                  <div className={`bg-gradient-to-r ${stat.color} w-12 h-12 rounded-xl flex items-center justify-center mb-3 mx-auto premium-glow`}>
-                    <div className="text-white">{stat.icon}</div>
-                  </div>
-                  <div className="text-2xl md:text-3xl font-bold mb-1 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-                    {stat.value}
-                  </div>
-                  <div className="text-white/80 text-xs">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Section Mission/Vision Premium */}
-      <div className="relative py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className={`text-center mb-12 transform transition-all duration-1500 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'}`}>
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-primary to-accent rounded-full mb-6 premium-rotate">
-              <Sparkles className="text-white" size={32} />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              <span className="premium-text-gradient">Notre Vision</span>
-            </h2>
-            <p className="text-lg text-white/80 max-w-3xl mx-auto">
-              Découvrez ce qui motive notre engagement envers l'excellence culinaire
-            </p>
-          </div>
-
-          {/* Tabs premium */}
-          <div className="flex flex-wrap justify-center gap-4 mb-8">
-            {['mission', 'vision', 'philosophie'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 rounded-full font-semibold text-base transition-all duration-500 transform hover:scale-105 premium-glass ${
-                  activeTab === tab
-                    ? 'bg-gradient-to-r from-primary to-accent text-white premium-glow'
-                    : 'text-white/80 hover:text-white border border-white/20'
-                }`}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </button>
-            ))}
-          </div>
-
-          {/* Tab Content premium */}
-          <div className={`max-w-4xl mx-auto text-center transform transition-all duration-700 ${
-            mounted ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-          }`}>
-            <div className="premium-glass rounded-2xl p-8 premium-glow">
-              {activeTab === 'mission' && (
-                <div className="animate-fade-in">
-                  <Target className="w-12 h-12 text-primary mx-auto mb-4 premium-bounce" />
-                  <h3 className="text-2xl font-bold mb-4 text-primary">Notre Mission</h3>
-                  <p className="text-lg text-white/90 leading-relaxed">
-                    Offrir une expérience culinaire exceptionnelle en combinant traditions et innovation, 
-                    tout en soutenant les producteurs locaux et en préservant l'environnement.
-                  </p>
-                </div>
-              )}
-              {activeTab === 'vision' && (
-                <div className="animate-fade-in">
-                  <Globe className="w-12 h-12 text-accent mx-auto mb-4 premium-bounce" />
-                  <h3 className="text-2xl font-bold mb-4 text-accent">Notre Vision</h3>
-                  <p className="text-lg text-white/90 leading-relaxed">
-                    Devenir la référence culinaire de la région, reconnue pour notre créativité, 
-                    notre qualité et notre engagement envers une gastronomie durable.
-                  </p>
-                </div>
-              )}
-              {activeTab === 'philosophie' && (
-                <div className="animate-fade-in">
-                  <Diamond className="w-12 h-12 text-primary mx-auto mb-4 premium-bounce" />
-                  <h3 className="text-2xl font-bold mb-4 text-primary">Notre Philosophie</h3>
-                  <p className="text-lg text-white/90 leading-relaxed">
-                    La cuisine est un art qui évolue avec le temps. Nous respectons les traditions 
-                    tout en osant innover pour créer des expériences mémorables.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Section Valeurs Premium */}
-      <div className="relative py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className={`text-center mb-12 transform transition-all duration-1500 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'}`}>
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-accent to-primary rounded-full mb-6 premium-rotate">
-              <Medal className="text-white" size={32} />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              <span className="premium-text-gradient">Nos Valeurs</span>
-            </h2>
-            <p className="text-lg text-white/80">Les principes qui guident notre action quotidienne</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((value, index) => (
-              <div
-                key={index}
-                className={`premium-glass rounded-xl p-6 transform transition-all duration-700 hover:scale-105 hover:rotate-1 premium-glow ${
-                  mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
-                }`}
-                style={{ transitionDelay: `${index * 200}ms` }}
-              >
-                <div className={`w-16 h-16 bg-gradient-to-r ${value.gradient} rounded-xl flex items-center justify-center mb-4 mx-auto premium-glow`}>
-                  <div className="text-white">{value.icon}</div>
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-center">{value.title}</h3>
-                <p className="text-white/80 text-center text-sm">{value.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Timeline Premium */}
-      <div className="relative py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className={`text-center mb-12 transform transition-all duration-1500 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'}`}>
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-primary to-secondary rounded-full mb-6 premium-rotate">
-              <Flame className="text-white" size={32} />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              <span className="premium-text-gradient">Notre Histoire</span>
-            </h2>
-            <p className="text-lg text-white/80">15 ans d'évolution et d'excellence</p>
-          </div>
-
-          <div className="relative">
-            <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-primary to-accent"></div>
-            {timeline.map((item, index) => (
-              <div
-                key={index}
-                className={`flex items-center mb-8 transform transition-all duration-700 ${
-                  mounted ? 'translate-x-0 opacity-100' : index % 2 === 0 ? '-translate-x-20' : 'translate-x-20 opacity-0'
-                }`}
-                style={{ transitionDelay: `${index * 300}ms` }}
-              >
-                <div className={`flex-1 ${index % 2 === 0 ? 'text-right pr-8' : 'text-left pl-8 order-2'}`}>
-                  <div className="premium-glass rounded-xl p-4 inline-block premium-glow">
-                    <div className="text-2xl font-bold text-primary mb-2">{item.year}</div>
-                    <h3 className="text-lg font-bold mb-2">{item.title}</h3>
-                    <p className="text-white/80 text-sm">{item.description}</p>
-                  </div>
-                </div>
-                <div className="w-10 h-10 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-4 z-10 premium-glow">
-                  <div className="text-white">{item.icon}</div>
-                </div>
-                <div className={`flex-1 ${index % 2 === 0 ? 'pl-8 order-3' : 'pr-8'}`}></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Premium */}
-      <div className="relative py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className={`transform transition-all duration-1500 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'}`}>
-            <div className="premium-glass rounded-2xl p-8 premium-glow">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                <span className="premium-text-gradient">Rejoignez Notre Aventure</span>
-              </h2>
-              <p className="text-lg mb-6 text-white/90 max-w-3xl mx-auto">
-                Découvrez pourquoi des milliers de clients nous font confiance chaque jour
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  to="/menu"
-                  className="group bg-gradient-to-r from-primary to-accent text-white px-6 py-3 rounded-xl font-bold text-base transform transition-all duration-500 hover:scale-105 hover:shadow-2xl premium-glow"
-                >
-                  <span className="flex items-center space-x-2">
-                    <Utensils size={20} />
-                    <span>Explorer Notre Menu</span>
-                  </span>
-                </Link>
-                <Link
-                  to="/reservation"
-                  className="group premium-glass text-white px-6 py-3 rounded-xl font-bold text-base transform transition-all duration-500 hover:scale-105 hover:bg-white/10 border-2 border-white/30"
-                >
-                  <span className="flex items-center space-x-2">
-                    <Clock size={20} />
-                    <span>Réserver une Table</span>
-                  </span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+    )
 }

@@ -12,9 +12,21 @@ export default function CategoryProducts() {
     const categoryData = mockCategories.find(c => c.slug === category)
     if (categoryData) {
       setCategoryName(categoryData.name)
-      const filtered = mockProducts.filter(
-        p => p.category.toLowerCase() === categoryData.name.split(' ')[0].toLowerCase()
+
+      // Mapping des catégories parentes vers les catégories de produits
+      const categoryMapping = {
+        'plats': ['plats', 'lapin', 'atieke', 'spaghetti'],
+        'sandwichs': ['sandwichs'],
+        'boissons': ['boissons'],
+        'desserts': ['desserts']
+      }
+
+      const targetCategories = categoryMapping[categoryData.slug] || [categoryData.slug]
+
+      const filtered = mockProducts.filter(p =>
+        targetCategories.includes(p.category.toLowerCase())
       )
+
       setProducts(filtered)
     }
   }, [category])

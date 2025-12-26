@@ -14,6 +14,7 @@ body {
   font-family: 'Poppins', sans-serif;
   background-color: #f8f9fa;
   color: #333;
+  overflow-x: hidden;
 }
 
 /* Dark mode styles */
@@ -78,6 +79,7 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 /* Animations */
@@ -103,6 +105,17 @@ html {
   }
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .fade-in {
   animation: fadeIn 0.3s ease-in-out;
 }
@@ -111,20 +124,36 @@ html {
   animation: slideIn 0.3s ease-in-out;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
+.animate-slide-in-right {
+  animation: slideInRight 0.3s ease-out;
+}
+
+/* Scrollbar styling - Sauf pour les zones avec hide-scrollbar */
+:not(.hide-scrollbar)::-webkit-scrollbar {
   width: 8px;
 }
 
-::-webkit-scrollbar-track {
+:not(.hide-scrollbar)::-webkit-scrollbar-track {
   background: #f1f1f1;
 }
 
-::-webkit-scrollbar-thumb {
+:not(.hide-scrollbar)::-webkit-scrollbar-thumb {
   background: #FF6B35;
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+:not(.hide-scrollbar)::-webkit-scrollbar-thumb:hover {
   background: #E55A24;
+}
+
+/* Masquer la scrollbar pour certaines zones */
+.hide-scrollbar {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
 }

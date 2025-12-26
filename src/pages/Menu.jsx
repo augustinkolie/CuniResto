@@ -1,29 +1,38 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Clock, Star, ShoppingCart, Filter, ChefHat, Utensils, Coffee, Cake, Sparkles, Heart } from 'lucide-react'
-import { mockProducts } from '../data/mockData'
 import { useCart } from '../context/CartContext'
 import { useFavorite } from '../context/FavoriteContext'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 import '../styles/animations.css'
+import { mockProducts } from '../data/mockData'
 
 export default function Menu() {
   const { addItem } = useCart()
   const { toggleFavorite, isFavorite } = useFavorite()
   const [selectedCategory, setSelectedCategory] = useState('tous')
-  const [notification, setNotification] = useState('')
   const [mounted, setMounted] = useState(false)
   const [animatingProducts, setAnimatingProducts] = useState(false)
   const [imageErrors, setImageErrors] = useState({})
-  
-  const categories = ['tous', 'plats', 'sandwichs', 'boissons', 'desserts']
-  
-  const filteredProducts = selectedCategory === 'tous' 
-    ? mockProducts 
-    : mockProducts.filter(product => product.category === selectedCategory)
+  const [animatingProductId, setAnimatingProductId] = useState(null)
+  const [products, setProducts] = useState(mockProducts)
+  const [loading, setLoading] = useState(false)
+
+  // Animation pour la section hero
+  const [heroRef, heroVisible, heroClasses, heroStyle] = useScrollReveal({ direction: 'fade', delay: 0, duration: 800 })
+
+  const categories = ['tous', 'spaghetti', 'lapin', 'atieke', 'sandwichs', 'boissons', 'desserts']
+
+  // Logique de filtrage simple et directe
+  const filteredProducts = selectedCategory === 'tous'
+    ? products
+    : products.filter(product => product.category && product.category.toLowerCase() === selectedCategory)
 
   const categoryIcons = {
     tous: <Utensils size={20} />,
-    plats: <ChefHat size={20} />,
+    spaghetti: <ChefHat size={20} />,
+    lapin: <ChefHat size={20} />,
+    atieke: <ChefHat size={20} />,
     sandwichs: <Utensils size={20} />,
     boissons: <Coffee size={20} />,
     desserts: <Cake size={20} />
@@ -31,7 +40,17 @@ export default function Menu() {
 
   useEffect(() => {
     setMounted(true)
+    // On utilise mockProducts directement pour garantir l'affichage
+    if (Array.isArray(mockProducts)) {
+      setProducts(mockProducts)
+    } else {
+      console.error("mockProducts n'est pas un tableau:", mockProducts)
+      setProducts([])
+    }
+    setLoading(false)
   }, [])
+
+
 
   const handleCategoryChange = (category) => {
     setAnimatingProducts(true)
@@ -41,10 +60,81 @@ export default function Menu() {
     }, 300)
   }
 
-  const handleAddToCart = (product) => {
-    addItem(product)
-    setNotification(`${product.name} ajouté au panier!`)
-    setTimeout(() => setNotification(''), 3000)
+  const handleAddToCart = (product, e) => {
+    if (animatingProductId) return // Éviter les animations multiples
+
+    setAnimatingProductId(product.id)
+
+    // Créer l'élément animé
+    const button = e.currentTarget
+    const productCard = button.closest('.bg-white')
+    const productImg = productCard.querySelector('img')
+    const productRect = productImg.getBoundingClientRect()
+
+    // Créer une copie flottante de l'image
+    const flyingImg = document.createElement('div')
+    flyingImg.style.backgroundImage = `url(${productImg.src})`
+    flyingImg.style.backgroundSize = 'cover'
+    flyingImg.style.backgroundPosition = 'center'
+
+    // Style de l'image volante
+    flyingImg.style.position = 'fixed'
+    flyingImg.style.zIndex = '9999'
+    flyingImg.style.width = '80px'
+    flyingImg.style.height = '80px'
+    flyingImg.style.borderRadius = '50%'
+    flyingImg.style.pointerEvents = 'none'
+    flyingImg.style.transition = 'all 1s ease-in-out'
+    flyingImg.style.boxShadow = '0 10px 30px rgba(255, 107, 53, 0.5)'
+    flyingImg.style.border = '3px solid #FF6B35'
+
+    // Position initiale (centre de l'image du produit)
+    flyingImg.style.left = (productRect.left + productRect.width / 2 - 40) + 'px'
+    flyingImg.style.top = (productRect.top + productRect.height / 2 - 40) + 'px'
+
+    // Ajouter au DOM
+    document.body.appendChild(flyingImg)
+
+    // Trouver l'icône du panier
+    const cartIcon = document.querySelector('[data-cart-icon]')
+    let targetX, targetY
+
+    if (cartIcon) {
+      const cartRect = cartIcon.getBoundingClientRect()
+      targetX = cartRect.left + cartRect.width / 2 - 40
+      targetY = cartRect.top + cartRect.height / 2 - 40
+    } else {
+      // Fallback: coin supérieur droit
+      targetX = window.innerWidth - 120
+      targetY = 80
+    }
+
+    // Démarrer l'animation après un petit délai
+    setTimeout(() => {
+      flyingImg.style.left = targetX + 'px'
+      flyingImg.style.top = targetY + 'px'
+      flyingImg.style.transform = 'scale(0.5) rotate(720deg)'
+      flyingImg.style.opacity = '0.3'
+    }, 50)
+
+    // Nettoyer et ajouter au panier
+    setTimeout(() => {
+      if (flyingImg.parentNode) {
+        flyingImg.remove()
+      }
+      addItem(product, 1)
+
+      // Animation du panier
+      if (cartIcon) {
+        cartIcon.style.transform = 'scale(1.3)'
+        cartIcon.style.transition = 'transform 0.3s'
+        setTimeout(() => {
+          cartIcon.style.transform = 'scale(1)'
+        }, 300)
+      }
+
+      setAnimatingProductId(null)
+    }, 1000)
   }
 
   const handleImageError = (productId) => {
@@ -53,6 +143,9 @@ export default function Menu() {
 
   const getFallbackImage = (category) => {
     const fallbacks = {
+      spaghetti: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=300&fit=crop',
+      lapin: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=300&fit=crop',
+      atieke: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&h=300&fit=crop',
       plats: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=300&fit=crop',
       sandwichs: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&h=300&fit=crop',
       boissons: 'https://images.unsplash.com/photo-1600271886742-f049be45f9aa?w=400&h=300&fit=crop',
@@ -62,30 +155,51 @@ export default function Menu() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Notification */}
-      {notification && (
-        <div className="fixed top-4 right-4 z-50 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-300">
-          {notification}
-        </div>
-      )}
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <div className="relative bg-primary text-white py-16">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img 
-            src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1920&h=600&fit=crop"
-            alt="Restaurant Menu Background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/70"></div>
+      <div
+        ref={heroRef}
+        className={`relative text-white py-12 md:py-16 overflow-hidden transition-all duration-300 ${heroClasses}`}
+      >
+        {/* Image de fond avec flou */}
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `url('/images/hero-bg.jpg')`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            filter: 'blur(2px)',
+            ...heroStyle
+          }}
+        ></div>
+
+        {/* Overlay sombre pour la lisibilité */}
+        <div className="absolute inset-0 bg-black/40"></div>
+
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}></div>
         </div>
-        
+
         {/* Content */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Notre Menu</h1>
-            <p className="text-xl text-orange-100 max-w-2xl mx-auto">
+            <div className={`inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl mb-4 transform transition-all duration-1000 ease-out ${heroVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-4'
+              }`}
+              style={{ transitionDelay: '100ms' }}>
+              <Utensils size={28} className="text-white" />
+            </div>
+            <h1 className={`text-3xl md:text-4xl font-bold mb-4 transform transition-all duration-1000 ease-out ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+              }`}
+              style={{ transitionDelay: '200ms' }}>
+              Notre Menu
+            </h1>
+            <p className={`text-base md:text-lg text-white/90 max-w-2xl mx-auto leading-relaxed transform transition-all duration-1000 ease-out ${heroVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+              }`}
+              style={{ transitionDelay: '400ms' }}>
               Découvrez notre sélection de plats préparés avec passion et savoir-faire
             </p>
           </div>
@@ -94,12 +208,12 @@ export default function Menu() {
 
       {/* Animated Filters */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className={`text-center mb-12 transform transition-all duration-1000 ${mounted ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
+        <div className="text-center mb-12 transform transition-all duration-1000 translate-y-0 opacity-100">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4 animate-float">
             <Filter className="text-primary" size={32} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">Filtrer par catégorie</h2>
-          <p className="text-gray-600">Choisissez parmi nos spécialités</p>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-2">Filtrer par catégorie</h2>
+          <p className="text-gray-600 dark:text-gray-300">Choisissez parmi nos spécialités</p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-4 mb-8">
@@ -107,34 +221,31 @@ export default function Menu() {
             <button
               key={category}
               onClick={() => handleCategoryChange(category)}
-              className={`group relative px-6 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 ${
-                selectedCategory === category
-                  ? 'bg-primary text-white shadow-lg'
-                  : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 shadow-md hover:shadow-lg'
-              }`}
-              style={{ 
-                animationDelay: `${index * 100}ms`,
-                animation: mounted ? `fade-in-up 0.6s ease-out ${index * 100}ms forwards` : 'none'
-              }}
+              className={`group relative px-6 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 ${selectedCategory === category
+                ? 'bg-primary text-white shadow-lg'
+                : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-300 shadow-md hover:shadow-lg dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700'
+                }`}
             >
               <div className="flex items-center space-x-2">
-                <span className={`transition-transform duration-300 ${
-                  selectedCategory === category ? 'scale-110' : 'group-hover:scale-110'
-                }`}>
+                <span className={`transition-transform duration-300 ${selectedCategory === category ? 'scale-110' : 'group-hover:scale-110'
+                  }`}>
                   {categoryIcons[category]}
                 </span>
-                <span>{category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                <span>
+                  {category === 'atieke' ? 'Atiéké' :
+                    category === 'tous' ? 'Tous' :
+                      category.charAt(0).toUpperCase() + category.slice(1)}
+                </span>
               </div>
-              
+
               {/* Animated underline for selected category */}
               {selectedCategory === category && (
                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-secondary opacity-20 animate-pulse"></div>
               )}
-              
+
               {/* Sparkle effect on hover */}
-              <div className={`absolute -top-1 -right-1 transition-opacity duration-300 ${
-                selectedCategory === category ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-              }`}>
+              <div className={`absolute -top-1 -right-1 transition-opacity duration-300 ${selectedCategory === category ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                }`}>
                 <Sparkles className="text-accent" size={16} />
               </div>
             </button>
@@ -142,11 +253,9 @@ export default function Menu() {
         </div>
 
         {/* Category info */}
-        <div className={`text-center mb-8 transform transition-all duration-500 ${
-          mounted ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'
-        }`}>
-          <p className="text-gray-600">
-            {selectedCategory === 'tous' 
+        <div className="text-center mb-8 transform transition-all duration-500 translate-y-0 opacity-100">
+          <p className="text-gray-600 dark:text-gray-400">
+            {selectedCategory === 'tous'
               ? `Affichage de tous les ${filteredProducts.length} produits`
               : `${filteredProducts.length} produit${filteredProducts.length > 1 ? 's' : ''} dans cette catégorie`
             }
@@ -156,29 +265,22 @@ export default function Menu() {
 
       {/* Animated Menu Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 transition-all duration-500 ${
-          animatingProducts ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
-        }`}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 transition-all duration-500 scale-100 opacity-100">
           {filteredProducts.map((product, index) => (
-            <div 
-              key={product.id} 
-              className={`bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:scale-105 group ${
-                !animatingProducts ? 'animate-fade-in-up' : ''
-              }`}
-              style={{ 
-                animationDelay: !animatingProducts ? `${index * 100}ms` : '0ms'
-              }}
+            <div
+              key={product.id}
+              className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:scale-105 group border border-gray-200 dark:border-gray-700"
             >
               {/* Image */}
               <div className="h-56 bg-gray-200 relative overflow-hidden rounded-t-xl group">
-                <img 
-                  src={imageErrors[product.id] ? getFallbackImage(product.category) : product.image} 
+                <img
+                  src={imageErrors[product.id] ? getFallbackImage(product.category) : product.image}
                   alt={product.name}
                   className="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
                   onError={() => handleImageError(product.id)}
                   loading="lazy"
                 />
-                
+
                 {/* Overlay with actions */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-between p-4">
                   {/* Top actions */}
@@ -190,27 +292,26 @@ export default function Menu() {
                         <span>Populaire</span>
                       </div>
                     )}
-                    
+
                     {/* Quick actions */}
                     <div className="flex space-x-2">
                       <button
                         onClick={() => toggleFavorite(product)}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
-                          isFavorite(product.id) 
-                            ? 'bg-red-500 text-white' 
-                            : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
-                        }`}
+                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${isFavorite(product._id || product.id)
+                          ? 'bg-red-500 text-white'
+                          : 'bg-white/90 text-gray-700 hover:bg-red-500 hover:text-white'
+                          }`}
                       >
-                        <Heart size={16} className={isFavorite(product.id) ? 'fill-current' : ''} />
+                        <Heart size={16} className={isFavorite(product._id || product.id) ? 'fill-current' : ''} />
                       </button>
                     </div>
                   </div>
-                  
+
                   {/* Bottom detail button */}
                   <div className="flex justify-center">
                     <Link
                       to={`/product/${product.id}`}
-                      className="bg-white text-gray-900 px-6 py-3 rounded-full font-semibold flex items-center space-x-2 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500 hover:bg-gray-100 shadow-lg"
+                      className="bg-gradient-to-r from-primary to-accent text-white px-6 py-3 rounded-full font-semibold flex items-center space-x-2 transform translate-y-2 group-hover:translate-y-0 transition-all duration-500 shadow-lg"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -224,25 +325,31 @@ export default function Menu() {
 
               {/* Content */}
               <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-white mb-2">
                   {product.name}
                 </h3>
-                
-                <p className="text-gray-600 mb-4 text-sm">
+
+                <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
                   {product.description}
                 </p>
-                
+
                 {/* Price and Actions */}
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold text-primary">{product.price.toLocaleString()} GNF</span>
-                  
+
                   <button
-                      onClick={() => handleAddToCart(product)}
-                      className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors flex items-center space-x-2"
-                    >
-                      <ShoppingCart size={18} />
-                      <span className="text-sm font-medium">Ajouter au panier</span>
-                    </button>
+                    onClick={(e) => handleAddToCart(product, e)}
+                    disabled={animatingProductId === product.id}
+                    className={`px-4 py-2 rounded-lg transition-colors flex items-center space-x-2 font-medium ${animatingProductId === product.id
+                      ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                      : 'bg-primary text-white hover:bg-orange-600'
+                      }`}
+                  >
+                    <ShoppingCart size={18} />
+                    <span className="text-sm">
+                      {animatingProductId === product.id ? 'Ajout...' : 'Ajouter au panier'}
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>

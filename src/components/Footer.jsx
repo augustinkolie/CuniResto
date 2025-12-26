@@ -4,7 +4,7 @@ import { Phone, Mail, MapPin, Facebook, Instagram, Twitter, Youtube } from 'luci
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 dark:bg-black text-white mt-4 border-t border-gray-800 dark:border-gray-950">
+    <footer className="bg-gray-900 dark:bg-black text-white mt-4 border-t border-gray-800 dark:border-gray-950 overflow-x-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Services */}
@@ -23,6 +23,9 @@ export default function Footer() {
               <li className="hover:text-primary transition cursor-pointer">
                 Particuliers
               </li>
+              <li className="hover:text-primary transition cursor-pointer">
+                <Link to="/about">À propos de nous</Link>
+              </li>
             </ul>
           </div>
 
@@ -30,8 +33,8 @@ export default function Footer() {
           <div>
             <h3 className="text-lg font-bold mb-4">Contactez-nous</h3>
             <div className="space-y-3 text-gray-400">
-              <Link 
-                to="/contact" 
+              <Link
+                to="/contact"
                 className="block hover:text-primary transition"
               >
                 Formulaire de contact

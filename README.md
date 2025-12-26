@@ -1,6 +1,6 @@
 # Resto - Application Restaurant 3.0
 
-Une application web moderne pour un restaurant, construite avec React, Vite et Tailwind CSS.
+Une application web moderne pour un restaurant, construite avec React (frontend) et Node.js/Express (backend).
 
 ## 🚀 Fonctionnalités
 
@@ -16,23 +16,42 @@ Une application web moderne pour un restaurant, construite avec React, Vite et T
 ## 📋 Prérequis
 
 - Node.js 16+ 
+- MongoDB (local ou Atlas)
 - npm ou yarn
 
-## 🔧 Installation
+> 📖 **Voir [SETUP.md](./SETUP.md) pour le guide d'installation complet**
 
-1. **Cloner ou télécharger le projet**
+## 🔧 Installation Rapide
 
-2. **Installer les dépendances**
+1. **Installer les dépendances**
 ```bash
 npm install
 ```
 
-3. **Démarrer le serveur de développement**
+2. **Configurer MongoDB et les variables d'environnement**
+```bash
+cp .env.example .env
+# Éditer .env avec vos configurations
+```
+
+3. **Initialiser la base de données (optionnel)**
+```bash
+npm run seed
+```
+
+4. **Démarrer le backend** (Terminal 1)
+```bash
+npm run server:dev
+```
+
+5. **Démarrer le frontend** (Terminal 2)
 ```bash
 npm run dev
 ```
 
 L'application s'ouvrira automatiquement sur `http://localhost:3000`
+
+> 📖 **Pour plus de détails, voir [SETUP.md](./SETUP.md)**
 
 ## 📦 Build pour la production
 
@@ -78,15 +97,15 @@ src/
 
 ## 🔐 Authentification
 
-L'authentification utilise `localStorage` pour persister les données utilisateur.
+L'authentification utilise JWT (JSON Web Tokens) avec le backend Node.js.
 
-### Données de test:
-- Email: `test@example.com`
-- Mot de passe: `password123`
+### Données de test (après `npm run seed`):
+- **Admin** : `admin@resto.com` / `admin123`
+- **Utilisateur** : `test@example.com` / `password123`
 
 ## 🛒 Panier
 
-Le panier est géré via le contexte React et persiste dans `localStorage`.
+Le panier est géré via le backend Node.js et persiste dans MongoDB. Les données sont synchronisées en temps réel.
 
 ## 📱 Responsive Design
 
@@ -95,19 +114,35 @@ L'application est entièrement responsive et fonctionne sur:
 - Tablette (768px - 1024px)
 - Mobile (< 768px)
 
+## 🏗️ Architecture
+
+- **Frontend** : React 18 + Vite + Tailwind CSS
+- **Backend** : Node.js + Express + MongoDB
+- **Authentification** : JWT (JSON Web Tokens)
+- **Base de données** : MongoDB avec Mongoose
+
 ## 🚀 Déploiement
 
-### Netlify
+### Frontend (Netlify/Vercel)
 ```bash
 npm run build
-# Puis déployer le dossier 'dist' sur Netlify
+# Déployer le dossier 'dist'
 ```
 
-### Vercel
+### Backend (Heroku/Railway/Render)
 ```bash
-npm run build
-# Puis déployer avec Vercel CLI
+# Configurer les variables d'environnement sur la plateforme
+# MongoDB Atlas pour la base de données
+# Déployer le dossier 'server'
 ```
+
+> 📖 **Voir [DEPLOYMENT.md](./DEPLOYMENT.md) pour plus de détails**
+
+## 📚 Documentation
+
+- **[SETUP.md](./SETUP.md)** - Guide d'installation complet
+- **[README_BACKEND.md](./README_BACKEND.md)** - Documentation du backend
+- **[DEPLOYMENT.md](./DEPLOYMENT.md)** - Guide de déploiement
 
 ## 📝 Licence
 

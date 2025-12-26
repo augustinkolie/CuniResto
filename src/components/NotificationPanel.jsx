@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import { X, Bell, ChefHat, TrendingUp, Clock, Check, Trash2 } from 'lucide-react'
 import { useNotification } from '../context/NotificationContext'
 import '../styles/animations.css'
 
 export default function NotificationPanel({ isOpen, onClose }) {
-  const { notifications, markAsRead, clearAllNotifications, getUnreadCount } = useNotification()
+  const { notifications, userNotifications, markAsRead, clearAllNotifications, getUnreadCount } = useNotification()
+  const navigate = useNavigate()
   const [mounted, setMounted] = useState(false)
   const panelRef = useRef(null)
 
@@ -17,8 +20,16 @@ export default function NotificationPanel({ isOpen, onClose }) {
           markAsRead(notification.id)
         }
       })
+      // Prevent scrolling when panel is open
+      document.body.style.overflow = 'hidden'
     } else {
       setTimeout(() => setMounted(false), 300)
+      // Restore scrolling
+      document.body.style.overflow = 'unset'
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset'
     }
   }, [isOpen, notifications, markAsRead])
 
@@ -65,21 +76,44 @@ export default function NotificationPanel({ isOpen, onClose }) {
     return time
   }
 
-  if (!isOpen) return null
+  // Merge and sort notifications
+  const allNotifications = [
+    ...notifications.map(n => ({ ...n, source: 'marketing' })),
+    ...userNotifications.map(n => ({
+      ...n,
+      id: n._id,
+      title: n.type === 'reply' ? 'Nouvelle réponse' : 'Notification',
+      message: n.content,
+      time: n.createdAt,
+      source: 'user',
+      actionUrl: n.link
+    }))
+  ].sort((a, b) => new Date(b.createdAt || b.time) - new Date(a.createdAt || b.time))
 
-  return (
-    <div className="fixed inset-0 z-50">
+  if (!isOpen && !mounted) return null
+
+  const handleNotificationClick = (notification) => {
+    if (notification.source === 'user' && !notification.read) {
+      markAsRead(notification.id)
+    }
+
+    if (notification.actionUrl) {
+      onClose()
+      navigate(notification.actionUrl)
+    }
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] overflow-hidden">
       {/* Backdrop */}
-      <div className={`absolute inset-0 bg-black/20 transition-opacity duration-300 ${
-        mounted ? 'opacity-100' : 'opacity-0'
-      }`} onClick={onClose} />
+      <div className={`absolute inset-0 bg-black/20 transition-opacity duration-300 ${mounted && isOpen ? 'opacity-100' : 'opacity-0'
+        }`} onClick={onClose} />
 
       {/* Panel */}
       <div
         ref={panelRef}
-        className={`absolute top-16 right-4 w-96 bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-300 ${
-          mounted ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-4 opacity-0 scale-95'
-        }`}
+        className={`absolute top-20 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md sm:top-16 sm:right-4 sm:left-auto sm:translate-x-0 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 overflow-hidden transform transition-all duration-300 ${mounted && isOpen ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-4 opacity-0 scale-95'
+          }`}
       >
         {/* Header */}
         <div className="bg-gradient-to-r from-primary to-secondary p-4 text-white">
@@ -91,20 +125,11 @@ export default function NotificationPanel({ isOpen, onClose }) {
               <div>
                 <h3 className="font-bold text-lg">Notifications</h3>
                 <p className="text-white/80 text-sm">
-                  {notifications.length > 0 ? `${notifications.length} notification${notifications.length > 1 ? 's' : ''}` : 'Aucune notification'}
+                  {allNotifications.length > 0 ? `${allNotifications.length} notification${allNotifications.length > 1 ? 's' : ''}` : 'Aucune notification'}
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              {notifications.length > 0 && (
-                <button
-                  onClick={clearAllNotifications}
-                  className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
-                  title="Tout effacer"
-                >
-                  <Trash2 size={16} />
-                </button>
-              )}
               <button
                 onClick={onClose}
                 className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-white/30 transition-colors"
@@ -116,23 +141,23 @@ export default function NotificationPanel({ isOpen, onClose }) {
         </div>
 
         {/* Notifications List */}
-        <div className="max-h-96 overflow-y-auto">
-          {notifications.length === 0 ? (
-            <div className="p-8 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div className="max-h-[60vh] sm:max-h-96 overflow-y-auto">
+          {allNotifications.length === 0 ? (
+            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+              <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Bell className="text-gray-400" size={24} />
               </div>
-              <p className="text-gray-500">Aucune notification</p>
-              <p className="text-gray-400 text-sm mt-1">Vous serez notifié des nouveautés ici</p>
+              <p>Aucune notification</p>
+              <p className="text-sm mt-1">Vous serez notifié des nouveautés ici</p>
             </div>
           ) : (
-            <div className="divide-y divide-gray-100">
-              {notifications.map((notification, index) => (
+            <div className="divide-y divide-gray-100 dark:divide-gray-700">
+              {allNotifications.map((notification, index) => (
                 <div
                   key={notification.id}
-                  className={`p-4 hover:bg-gray-50 transition-colors cursor-pointer ${
-                    !notification.read ? 'bg-blue-50/30' : ''
-                  }`}
+                  onClick={() => handleNotificationClick(notification)}
+                  className={`p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer ${!notification.read ? 'bg-blue-50/30 dark:bg-blue-900/10' : ''
+                    }`}
                   style={{
                     animation: mounted ? `slide-in-right 0.3s ease-out ${index * 50}ms forwards` : 'none'
                   }}
@@ -143,37 +168,30 @@ export default function NotificationPanel({ isOpen, onClose }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <h4 className="font-semibold text-gray-800 truncate">{notification.title}</h4>
+                        <h4 className="font-semibold text-gray-800 dark:text-white truncate">{notification.title}</h4>
                         {!notification.read && (
                           <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
                         )}
                       </div>
-                      <p className="text-gray-600 text-sm mb-2 line-clamp-2">{notification.message}</p>
-                      
+                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-2 line-clamp-2">{notification.message}</p>
+
                       {notification.image && (
                         <div className="mb-2 rounded-lg overflow-hidden">
-                          <img 
-                            src={notification.image} 
+                          <img
+                            src={notification.image}
                             alt={notification.title}
                             className="w-full h-20 object-cover"
                           />
                         </div>
                       )}
-                      
+
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-1 text-gray-500 text-xs">
+                        <div className="flex items-center space-x-1 text-gray-500 dark:text-gray-400 text-xs">
                           <Clock size={12} />
-                          <span>{formatTime(notification.time)}</span>
+                          <span>{notification.source === 'user'
+                            ? new Date(notification.time).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                            : formatTime(notification.time)}</span>
                         </div>
-                        
-                        {notification.actionUrl && (
-                          <a
-                            href={notification.actionUrl}
-                            className="text-primary text-sm font-semibold hover:text-primary/80 transition-colors"
-                          >
-                            {notification.actionText || 'Voir'}
-                          </a>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -184,8 +202,8 @@ export default function NotificationPanel({ isOpen, onClose }) {
         </div>
 
         {/* Footer */}
-        {notifications.length > 0 && (
-          <div className="border-t border-gray-200 p-3 bg-gray-50">
+        {allNotifications.length > 0 && (
+          <div className="border-t border-gray-200 dark:border-gray-700 p-3 bg-gray-50 dark:bg-gray-800/50">
             <div className="flex items-center justify-between text-xs text-gray-500">
               <span>Les notifications plus anciennes sont automatiquement supprimées</span>
               <button
@@ -198,6 +216,7 @@ export default function NotificationPanel({ isOpen, onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

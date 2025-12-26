@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
+import { api } from '../utils/api'
+import { useAuth } from './AuthContext'
 
 const NotificationContext = createContext()
 
@@ -11,68 +13,188 @@ export const useNotification = () => {
 }
 
 export const NotificationProvider = ({ children }) => {
-  const [notifications, setNotifications] = useState([])
+  const { user } = useAuth()
+  const [notifications, setNotifications] = useState([]) // Notifications marketing (local)
+  const [userNotifications, setUserNotifications] = useState([]) // Notifications utilisateur (API)
   const [currentNotification, setCurrentNotification] = useState(null)
   const [isVisible, setIsVisible] = useState(false)
 
-  // Check for new menu notifications on component mount and periodically
+  // Charger les notifications depuis localStorage au montage
   useEffect(() => {
-    checkForNewMenus()
-    
-    // Check every 30 seconds for new updates
-    const interval = setInterval(checkForNewMenus, 30000)
-    
+    try {
+      const savedNotifications = localStorage.getItem('notifications')
+      if (savedNotifications) {
+        const parsed = JSON.parse(savedNotifications)
+        setNotifications(parsed)
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des notifications:', error)
+    }
+  }, [])
+
+  // Vérifier les nouvelles notifs marketing
+  useEffect(() => {
+    checkForNewProducts()
+    const interval = setInterval(checkForNewProducts, 120000)
     return () => clearInterval(interval)
   }, [])
 
-  const checkForNewMenus = () => {
-    // In a real app, this would be an API call
-    // For demo, we'll simulate new menu notifications
-    const lastCheck = localStorage.getItem('lastMenuCheck')
-    const now = Date.now()
-    
-    // Simulate a new menu notification if it's been more than 5 minutes
-    if (!lastCheck || now - parseInt(lastCheck) > 300000) {
-      simulateNewMenuNotification()
-      localStorage.setItem('lastMenuCheck', now.toString())
+  // Charger les notifications utilisateur depuis l'API
+  useEffect(() => {
+    if (user) {
+      loadUserNotifications()
+      // Polling toutes les 30 secondes pour les nouvelles réponses
+      const interval = setInterval(loadUserNotifications, 30000)
+      return () => clearInterval(interval)
+    } else {
+      setUserNotifications([])
+    }
+  }, [user])
+
+  const loadUserNotifications = async () => {
+    try {
+      const response = await api.getNotifications()
+      if (response && response.success) {
+        setUserNotifications(response.notifications || [])
+      }
+    } catch (error) {
+      console.error('Erreur chargement notifications utilisateur:', error)
     }
   }
 
-  const simulateNewMenuNotification = () => {
-    const newMenus = [
-      {
-        id: Date.now(),
-        type: 'new-menu',
-        title: 'Nouveau Plat Disponible!',
-        message: 'Découvrez notre spécialité du jour: "Lapin Braisé aux Herbes" - une explosion de saveurs!',
-        time: 'quelques instants',
-        image: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=200&fit=crop',
-        actionUrl: '/menu',
-        actionText: 'Voir le menu',
-        priority: 'high'
-      },
-      {
-        id: Date.now() + 1,
-        type: 'promotion',
-        title: 'Offre Spéciale!',
-        message: '-20% sur tous nos boissons aujourd\'hui. Profitez-en pour vous rafraîchir!',
-        time: 'quelques instants',
-        image: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=200&fit=crop',
-        actionUrl: '/menu',
-        actionText: 'Voir l\'offre',
-        priority: 'medium'
+  const checkForNewProducts = async () => {
+    try {
+      // Récupérer les produits depuis l'API
+      const response = await api.getProducts()
+      if (!response.success || !response.products) {
+        return
       }
-    ]
 
-    // Randomly select one notification to show
-    const randomNotification = newMenus[Math.floor(Math.random() * newMenus.length)]
-    addNotification(randomNotification)
+      const currentProducts = response.products
+
+      // Récupérer les produits précédents depuis localStorage
+      const previousProductsData = localStorage.getItem('previousProducts')
+      const previousProducts = previousProductsData ? JSON.parse(previousProductsData) : []
+
+      // Créer un map des produits précédents pour faciliter la comparaison
+      const previousProductsMap = new Map()
+      previousProducts.forEach(product => {
+        const id = product._id || product.id
+        if (id) {
+          previousProductsMap.set(String(id), {
+            id: String(id),
+            name: product.name,
+            price: product.price,
+            image: product.image
+          })
+        }
+      })
+
+      // Vérifier les nouveaux produits
+      const newProducts = currentProducts.filter(product => {
+        const id = String(product._id || product.id)
+        return !previousProductsMap.has(id)
+      })
+
+      // Vérifier les réductions de prix
+      const priceReductions = currentProducts.filter(product => {
+        const id = String(product._id || product.id)
+        const previousProduct = previousProductsMap.get(id)
+        if (!previousProduct) return false
+
+        // Vérifier si le prix a diminué (réduction d'au moins 5%)
+        const currentPrice = product.price || 0
+        const previousPrice = previousProduct.price || 0
+        if (previousPrice > 0 && currentPrice < previousPrice) {
+          const reductionPercent = ((previousPrice - currentPrice) / previousPrice) * 100
+          return reductionPercent >= 5 // Au moins 5% de réduction
+        }
+        return false
+      })
+
+      // Notifier pour les nouveaux produits
+      newProducts.forEach(product => {
+        const notification = {
+          id: Date.now() + Math.random(),
+          type: 'new-menu',
+          title: 'Nouveau Plat Disponible!',
+          message: `Découvrez "${product.name}" - une nouvelle spécialité ajoutée au menu!`,
+          time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+          image: product.image || 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&h=200&fit=crop',
+          actionUrl: `/product/${product._id || product.id}`,
+          actionText: 'Voir le plat',
+          priority: 'high',
+          read: false,
+          createdAt: new Date().toISOString()
+        }
+        addNotification(notification)
+      })
+
+      // Notifier pour les réductions de prix
+      priceReductions.forEach(product => {
+        const previousProduct = previousProductsMap.get(String(product._id || product.id))
+        const reductionPercent = Math.round(((previousProduct.price - product.price) / previousProduct.price) * 100)
+
+        const notification = {
+          id: Date.now() + Math.random(),
+          type: 'promotion',
+          title: 'Réduction de Prix!',
+          message: `${product.name} est maintenant à -${reductionPercent}%! Profitez de cette offre spéciale.`,
+          time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+          image: product.image || 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=200&fit=crop',
+          actionUrl: `/product/${product._id || product.id}`,
+          actionText: 'Voir l\'offre',
+          priority: 'medium',
+          read: false,
+          createdAt: new Date().toISOString()
+        }
+        addNotification(notification)
+      })
+
+      // Sauvegarder les produits actuels pour la prochaine vérification
+      // Seulement si on a détecté des changements ou si c'est la première fois
+      if (newProducts.length > 0 || priceReductions.length > 0 || previousProducts.length === 0) {
+        const productsToSave = currentProducts.map(product => ({
+          _id: product._id,
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image
+        }))
+        localStorage.setItem('previousProducts', JSON.stringify(productsToSave))
+      }
+
+    } catch (error) {
+      console.error('Erreur lors de la vérification des nouveaux produits:', error)
+      // En cas d'erreur, ne pas notifier
+    }
   }
 
   const addNotification = (notification) => {
-    // Add to notifications history
-    setNotifications(prev => [notification, ...prev.slice(0, 9)]) // Keep last 10
-    
+    // Vérifier si cette notification n'existe pas déjà (éviter les doublons)
+    setNotifications(prev => {
+      const exists = prev.some(n =>
+        n.type === notification.type &&
+        n.actionUrl === notification.actionUrl &&
+        Math.abs(new Date(n.createdAt || n.time).getTime() - new Date(notification.createdAt || notification.time).getTime()) < 60000 // Moins d'1 minute de différence
+      )
+
+      if (exists) {
+        return prev // Ne pas ajouter si déjà présente
+      }
+
+      const newNotifications = [notification, ...prev.slice(0, 49)] // Keep last 50
+
+      // Sauvegarder dans localStorage
+      try {
+        localStorage.setItem('notifications', JSON.stringify(newNotifications))
+      } catch (error) {
+        console.error('Erreur lors de la sauvegarde des notifications:', error)
+      }
+
+      return newNotifications
+    })
+
     // Show current notification
     setCurrentNotification(notification)
     setIsVisible(true)
@@ -93,25 +215,44 @@ export const NotificationProvider = ({ children }) => {
     setNotifications([])
     setCurrentNotification(null)
     setIsVisible(false)
+
+    // Supprimer aussi de localStorage
+    try {
+      localStorage.removeItem('notifications')
+    } catch (error) {
+      console.error('Erreur lors de la suppression des notifications:', error)
+    }
   }
 
   const markAsRead = (notificationId) => {
-    setNotifications(prev => 
-      prev.map(notif => 
-        notif.id === notificationId 
+    setNotifications(prev => {
+      const updated = prev.map(notif =>
+        notif.id === notificationId
           ? { ...notif, read: true }
           : notif
       )
-    )
+
+      // Sauvegarder dans localStorage
+      try {
+        localStorage.setItem('notifications', JSON.stringify(updated))
+      } catch (error) {
+        console.error('Erreur lors de la sauvegarde des notifications:', error)
+      }
+
+      return updated
+    })
   }
 
   const getUnreadCount = () => {
-    return notifications.filter(n => !n.read).length
+    const localUnread = notifications.filter(n => !n.read).length
+    const userUnread = userNotifications.filter(n => !n.read).length
+    return localUnread + userUnread
   }
 
   return (
     <NotificationContext.Provider value={{
       notifications,
+      userNotifications,
       currentNotification,
       isVisible,
       showNotification,
@@ -119,7 +260,8 @@ export const NotificationProvider = ({ children }) => {
       clearAllNotifications,
       markAsRead,
       getUnreadCount,
-      checkForNewMenus
+      checkForNewProducts,
+      loadUserNotifications
     }}>
       {children}
     </NotificationContext.Provider>

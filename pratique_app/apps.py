@@ -1,7 +1,0 @@
-from django.apps import AppConfig
-
-
-class PratiqueConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'pratique_app'
-    verbose_name = 'Pratique'
